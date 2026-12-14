@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>SeatFlow local lab</title>
+<style>body{font:16px system-ui;max-width:680px;margin:60px auto;padding:20px}#seats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}button{padding:12px;cursor:pointer}button:disabled{opacity:.4}button[aria-pressed=true]{outline:3px solid #2563eb}#status{padding:16px;background:#eee}</style>
+<h1>SeatFlow — Local Inventory Lab</h1><p>Simulated inventory only. No external service or payment.</p><div id="seats"></div><p id="status" role="status"></p><button id="refresh">Simulate inventory change</button> <button id="confirm">Confirm mock reservation</button> <button id="reset">Reset session</button>
+<script type="module">
+import {Session} from './session.js';
+const ids=Array.from({length:24},(_,i)=>'A'+(i+1));
+const session=new Session(ids.filter((_,i)=>i%3===0));
+const grid=document.querySelector('#seats');
+function render(){
+ grid.replaceChildren(...ids.map(id=>{const b=document.createElement('button');b.textContent=id;b.disabled=!session.seats.has(id)||session.state!=='ready';b.setAttribute('aria-pressed',String(session.selected===id));b.onclick=()=>{session.select(id);render()};return b}));
+ document.querySelector('#status').textContent=session.state+' | '+session.seats.size+' available | '+(session.selected??'none');
+ document.querySelector('#confirm').disabled=session.state!=='selected';
+}
+document.querySelector('#refresh').onclick=()=>{session.update(ids.filter(()=>Math.random()<.35));render()};
+document.querySelector('#confirm').onclick=()=>{session.confirm();render()};
+document.querySelector('#reset').onclick=()=>{session.reset();render()};render();
+</script></html>
