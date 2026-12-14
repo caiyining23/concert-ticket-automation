@@ -40,3 +40,13 @@ SeatFlow is an independently written implementation, not a fork or a code copy o
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Offline engineering lab
+
+The [local lab](lab/README.md) demonstrates inventory normalization, session transitions, and mock reservations independently of the extension. Three illustrative fixture schemas model platform adapter boundaries; they are not verified live integrations.
+
+- `npm test`: extension and lab unit tests.
+- `node lab/benchmark.js`: 100 measured normalization runs over 10,000 fixture records, with p50/p95 latency.
+- [Offline OCR evaluation](lab/ocr/README.md): exact-match accuracy and latency on 60 ordinary printed seat-label images.
+
+Benchmark results depend on the execution environment; no measured results are claimed here.
