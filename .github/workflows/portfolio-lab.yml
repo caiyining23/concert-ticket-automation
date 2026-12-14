@@ -1,0 +1,30 @@
+name: Portfolio lab validation
+on:
+  push:
+    branches: [portfolio-upgrade, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm test
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: python -m pip install Pillow==12.3.0
+      - run: |
+          mkdir -p results
+          node lab/benchmark.js | tee results/inventory.json
+          python lab/ocr/evaluate.py | tee results/ocr.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-results
+          path: results/
